@@ -1,42 +1,66 @@
 .vesper-shell {
   display: grid;
-  grid-template-columns: 240px 1fr;
+  grid-template-columns: 240px minmax(0, 1fr);
   height: 100vh;
-  background: #0f1117;
-  color: #eef1f7;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+  min-height: 520px;
+  overflow: hidden;
+  background: #080f1b;
+  color: #eef7ff;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
 }
-.vesper-sidebar { background: #141720; border-right: 1px solid #2a3042; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+.vesper-sidebar { background: #0b1625; border-right: 1px solid #213b50; padding: 12px; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
 .vesper-brand { display: flex; align-items: center; gap: 8px; }
-.vesper-logo { width: 26px; height: 26px; border-radius: 8px; background: var(--vesper-accent, #7c5cff); display: grid; place-items: center; font-weight: 800; }
-.vesper-workspaces { display: flex; gap: 4px; background: #0c0e14; padding: 4px; border-radius: 8px; }
-.vesper-workspaces button { flex: 1; border: none; background: transparent; color: #98a2b8; padding: 6px 4px; border-radius: 6px; font-size: 11px; cursor: pointer; }
-.vesper-workspaces button.active { background: var(--vesper-accent, #7c5cff); color: #fff; }
-.vesper-tabs { display: flex; flex-direction: column; gap: 4px; flex: 1; overflow-y: auto; }
-.vesper-tab { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px; cursor: pointer; color: #98a2b8; font-size: 13px; }
-.vesper-tab.active { background: #242938; color: #fff; }
+.vesper-logo { width: 30px; height: 30px; border-radius: 9px; background: var(--vesper-accent, #38bdf8); display: grid; place-items: center; color: #04111e; font-weight: 900; box-shadow: 0 0 24px color-mix(in srgb, var(--vesper-accent) 28%, transparent); }
+.vesper-workspaces { display: flex; gap: 4px; background: #07101b; padding: 4px; border-radius: 9px; border: 1px solid #1c3549; }
+.vesper-workspaces button { flex: 1; border: none; background: transparent; color: #9bb0c3; padding: 7px 4px; border-radius: 6px; font-size: 11px; cursor: pointer; transition: background .18s,color .18s,transform .18s; }
+.vesper-workspaces button.active { background: var(--vesper-accent, #38bdf8); color: #04111e; font-weight: 800; }
+.vesper-tabs { display: flex; flex-direction: column; gap: 5px; flex: 1; overflow-y: auto; min-height: 0; }
+.vesper-tab-row { display: flex; align-items: center; gap: 4px; padding: 2px 5px; border: 1px solid transparent; border-radius: 9px; color: #9bb0c3; transition: background .18s,border-color .18s,transform .18s; }
+.vesper-tab-row:hover { background: #10243a; transform: translateX(2px); }
+.vesper-tab-row.active { background: #142c42; border-color: #2c6078; color: #fff; }
+.vesper-tab { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px 5px; border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; font-size: 13px; }
 .vesper-tab-title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.vesper-tab button { background: none; border: none; color: #98a2b8; cursor: pointer; }
-.vesper-new-tab { border: 1px dashed #2a3042; background: transparent; color: #98a2b8; padding: 8px; border-radius: 8px; cursor: pointer; }
-.vesper-main { display: flex; flex-direction: column; min-width: 0; }
-.vesper-toolbar { display: flex; gap: 8px; padding: 10px 14px; background: #141720; border-bottom: 1px solid #2a3042; }
-.vesper-omnibox { flex: 1; display: flex; align-items: center; gap: 8px; background: #0c0e14; border: 1px solid #2a3042; border-radius: 8px; padding: 6px 10px; min-width: 0; }
+.vesper-tab-close { width: 26px; height: 26px; border: 0; border-radius: 6px; background: transparent; color: #9bb0c3; cursor: pointer; }
+.vesper-tab-close:hover:not(:disabled) { background: #28465f; color: white; }
+.vesper-tab-close:disabled { opacity: .35; cursor: not-allowed; }
+.vesper-new-tab { border: 1px dashed #2b5068; background: transparent; color: #a8c2d5; padding: 9px; border-radius: 9px; cursor: pointer; transition: border-color .18s,background .18s,color .18s; }
+.vesper-new-tab:hover { border-color: var(--vesper-accent); background: #10243a; color: #fff; }
+.vesper-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.vesper-toolbar { display: flex; gap: 8px; padding: 10px 14px; background: #0b1625; border-bottom: 1px solid #213b50; }
+.vesper-omnibox { flex: 1; display: flex; align-items: center; gap: 8px; background: #07101b; border: 1px solid #29475d; border-radius: 9px; padding: 6px 10px; min-width: 0; }
 .vesper-omnibox input { flex: 1; min-width: 0; background: transparent; border: none; color: #fff; outline: none; }
-.vesper-shield { border: none; border-radius: 999px; padding: 3px 8px; font-size: 11px; cursor: pointer; }
-.vesper-shield.on { background: rgba(34,197,94,0.18); color: #22c55e; }
-.vesper-shield.off { background: rgba(152,162,184,0.15); color: #98a2b8; }
-.vesper-btn { background: #1b1f2b; border: 1px solid #2a3042; color: #eef1f7; border-radius: 8px; padding: 6px 10px; cursor: pointer; font-size: 12px; }
+.vesper-shield { border: none; border-radius: 999px; padding: 4px 9px; font-size: 10px; font-weight: 800; cursor: pointer; }
+.vesper-shield.on { background: rgba(34,211,238,.14); color: #67e8f9; }
+.vesper-shield.off { background: rgba(148,163,184,.14); color: #aab8c8; }
+.vesper-btn { background: #122338; border: 1px solid #29475d; color: #eaf6ff; border-radius: 8px; padding: 7px 11px; cursor: pointer; font-size: 12px; transition: background .18s,border-color .18s,transform .18s; }
+.vesper-btn:hover,.vesper-btn[aria-pressed="true"] { background: #16405a; border-color: #4ecfe3; }
+.vesper-btn:active { transform: translateY(1px); }
 .vesper-viewport { flex: 1; display: flex; min-height: 0; }
-.vesper-pane { flex: 1; min-width: 0; overflow: auto; padding: 24px; }
-.vesper-viewport.split .vesper-pane:first-child { border-right: 1px solid #2a3042; }
-.vesper-cmd-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: flex; justify-content: center; padding-top: 15vh; z-index: 1000; }
-.vesper-cmd-modal { width: min(500px, 90vw); background: #1b1f2b; border: 1px solid #2a3042; border-radius: 12px; overflow: hidden; height: fit-content; }
-.vesper-cmd-modal input { width: 100%; padding: 14px; background: transparent; border: none; border-bottom: 1px solid #2a3042; color: #fff; outline: none; }
-.vesper-cmd-item { display: flex; justify-content: space-between; padding: 10px 14px; cursor: pointer; }
-.vesper-cmd-item:hover { background: rgba(124,92,255,0.2); }
+.vesper-pane { flex: 1; min-width: 0; overflow: auto; padding: clamp(20px,3vw,36px); animation: vesper-pane-in .28s ease both; }
+.vesper-pane-secondary { border-left: 1px solid #29475d; animation-delay: .05s; }
+.vesper-pane-kicker { color: var(--vesper-accent); font: 800 10px ui-monospace,monospace; letter-spacing: .16em; text-transform: uppercase; }
+.vesper-pane h2 { letter-spacing: -.04em; }
+.vesper-cmd-backdrop { position: fixed; inset: 0; background: rgba(1,8,17,.72); backdrop-filter: blur(9px); display: flex; justify-content: center; padding: 15vh 16px 24px; z-index: 1000; animation: vesper-fade-in .16s ease both; }
+.vesper-cmd-modal { width: min(560px, 94vw); background: #0d1b2b; border: 1px solid #35627a; border-radius: 14px; overflow: hidden; height: fit-content; box-shadow: 0 30px 90px #0009,0 0 36px #38bdf822; animation: vesper-modal-in .2s cubic-bezier(.2,.8,.2,1) both; }
+.vesper-cmd-modal input { width: 100%; padding: 16px; background: transparent; border: none; border-bottom: 1px solid #29475d; color: #fff; outline: none; }
+.vesper-cmd-list { max-height: min(55vh,420px); overflow: auto; padding: 7px; }
+.vesper-cmd-item { display: flex; width: 100%; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 0; border-radius: 8px; background: transparent; color: #e7f4ff; text-align: left; cursor: pointer; }
+.vesper-cmd-item:hover,.vesper-cmd-item[aria-selected="true"] { background: rgba(56,189,248,.15); }
+.vesper-cmd-item small { color: #90acc2; }
+.vesper-cmd-empty { padding: 14px; color: #9bb0c3; font-size: 13px; }
+.vesper-shell button:focus-visible,.vesper-shell input:focus-visible { outline: 2px solid #67e8f9; outline-offset: 2px; }
+@keyframes vesper-pane-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes vesper-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes vesper-modal-in { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @media (max-width: 720px) {
-  .vesper-shell { grid-template-columns: 64px 1fr; }
+  .vesper-shell { grid-template-columns: 64px minmax(0,1fr); }
   .vesper-brand strong, .vesper-workspaces button:not(.active), .vesper-tab-title { display: none; }
   .vesper-sidebar { padding: 8px 6px; }
   .vesper-toolbar { flex-wrap: wrap; }
+  .vesper-tab-row { justify-content: center; padding: 2px; }
+  .vesper-tab { justify-content: center; }
+  .vesper-tab-close { width: 22px; flex: 0 0 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vesper-shell *, .vesper-shell *::before, .vesper-shell *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
