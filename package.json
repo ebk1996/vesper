@@ -10,7 +10,8 @@
     "preview": "vite preview --host 127.0.0.1",
     "desktop": "npm run build && electron .",
     "desktop:pack": "npm run build && electron-builder --dir --publish never",
-    "desktop:dist": "npm run build && electron-builder --publish never"
+    "desktop:dist": "npm run build && electron-builder --publish never",
+    "test:desktop": "node --check electron/main.cjs && node --check electron/preload.cjs && node scripts/test-desktop.mjs"
   },
   "dependencies": {
     "react": "^19.1.1",
