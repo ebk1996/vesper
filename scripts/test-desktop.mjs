@@ -1,0 +1,20 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+
+const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+const main = fs.readFileSync("electron/main.cjs", "utf8");
+const preload = fs.readFileSync("electron/preload.cjs", "utf8");
+const component = fs.readFileSync("src/components/VesperBrowser.jsx", "utf8");
+assert.equal(pkg.main, "electron/main.cjs");
+assert.ok(pkg.devDependencies.electron, "Electron must be installed for desktop packaging.");
+assert.ok(pkg.build.linux.target.includes("AppImage") && pkg.build.win.target.includes("nsis") && pkg.build.mac.target.includes("dmg"), "Desktop packaging must cover Linux, Windows and macOS.");
+assert.ok(main.includes("new WebContentsView"), "Website tabs must use the Chromium WebContentsView engine.");
+assert.ok(main.includes("contextIsolation: true") && main.includes("sandbox: true") && main.includes("nodeIntegration: false"), "Browser UI and page renderers must use hardened Electron settings.");
+assert.ok(main.includes('["http:", "https:"]'), "Only HTTP and HTTPS destinations may load in browser tabs.");
+assert.ok(main.includes("vesper:popup-requested"), "Popup requests must return to the tab manager.");
+assert.ok(preload.includes("contextBridge.exposeInMainWorld") && !preload.includes("ipcRenderer: ipcRenderer"), "Renderer receives a narrow IPC bridge, not raw IPC.");
+assert.ok(component.includes("const MAX_TABS = 8"), "Vesper must cap each workspace at eight tabs.");
+assert.ok(component.includes("STORAGE_KEY") && component.includes("localStorage.setItem"), "Workspace state must persist locally.");
+assert.ok(component.includes("api.onPopupRequested"), "Popup-created tabs must pass through the workspace tab limit.");
+assert.ok(component.includes('sandbox="allow-forms allow-scripts allow-popups"'), "Embedded fallback must remain sandboxed.");
+console.log("PASS: Vesper desktop runtime, secure renderer boundaries, popup routing, persistence and per-workspace tab limit.");
