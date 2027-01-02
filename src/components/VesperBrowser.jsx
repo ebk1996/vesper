@@ -106,6 +106,8 @@ export default function VesperBrowser({ initialWorkspace = "personal" }) {
   const [cmdQuery, setCmdQuery] = useState("");
   const [omnibox, setOmnibox] = useState("");
   const [status, setStatus] = useState("Vesper workspace ready");
+  const [aiOpen,setAiOpen]=useState(false),[aiKey,setAiKey]=useState(""),[aiConnected,setAiConnected]=useState(false),[aiBusy,setAiBusy]=useState(false),[aiError,setAiError]=useState("");
+  const [queueOpen,setQueueOpen]=useState(false),[queuePrompt,setQueuePrompt]=useState(""),[queueModel,setQueueModel]=useState("gpt-4.1-mini"),[queueState,setQueueState]=useState({paused:false,jobs:[]});
   const surfaceRef = useRef(null);
   const createdDesktopTabs = useRef(new Set());
 
@@ -143,6 +145,14 @@ export default function VesperBrowser({ initialWorkspace = "personal" }) {
       });
     }
   }, [desktop, tabs]);
+
+  useEffect(() => {
+    if (!desktop) return;
+    const api=window.vesperDesktop;
+    api.aiKeyStatus().then(x=>setAiConnected(x.connected)).catch(()=>{});
+    api.queueList().then(setQueueState).catch(()=>{});
+    return api.onQueueState(setQueueState);
+  }, [desktop]);
 
   useEffect(() => {
     if (!desktop) return;
@@ -283,6 +293,10 @@ export default function VesperBrowser({ initialWorkspace = "personal" }) {
     }
   };
 
+  const saveAiKey=async event=>{event.preventDefault();setAiBusy(true);setAiError("");try{await window.vesperDesktop.saveAiKey(aiKey);setAiConnected(true);setAiKey("");setAiOpen(false);setStatus("OpenAI connected using OS secure storage.");}catch(error){setAiError(error.message||"Could not connect key.");}finally{setAiBusy(false);}};
+  const removeAiKey=async()=>{await window.vesperDesktop.removeAiKey();setAiConnected(false);};
+  const addQueueTask=async event=>{event.preventDefault();if(!queuePrompt.trim())return;try{setQueueState(await window.vesperDesktop.queueAdd({prompt:queuePrompt,model:queueModel}));setQueuePrompt("");setQueueOpen(true);}catch(error){setStatus(error.message||"Queue add failed.");}};
+  const controlQueue=async payload=>{try{setQueueState(await window.vesperDesktop.queueControl(payload));}catch(error){setStatus(error.message||"Queue action failed.");}};
   const filteredTabs = tabs.filter(tab =>
     (tab.title + " " + tab.url + " " + tab.workspace).toLowerCase().includes(cmdQuery.toLowerCase())
   );
@@ -333,6 +347,8 @@ export default function VesperBrowser({ initialWorkspace = "personal" }) {
           <button className="vesper-btn" type="button" aria-pressed={splitView}
             onClick={() => setSplitView(value => !value)} disabled={visibleTabs.length < 2}>Split</button>
           <button className="vesper-btn" type="button" onClick={() => setCmdOpen(true)} aria-haspopup="dialog">⌘K</button>
+          {desktop && <button className="vesper-btn" type="button" onClick={()=>setAiOpen(true)}>AI {aiConnected?"●":"+"}</button>}
+          {desktop && <button className="vesper-btn" type="button" onClick={()=>setQueueOpen(v=>!v)}>Queue ({queueState.jobs.filter(j=>["queued","running"].includes(j.status)).length})</button>}
         </header>
         <section className={"vesper-viewport " + (splitView ? "split" : "")} ref={surfaceRef} aria-label="Browser content">
           {activeTab.url === START_URL ? (
@@ -353,6 +369,27 @@ export default function VesperBrowser({ initialWorkspace = "personal" }) {
         </section>
         <footer className="vesper-status"><span>{status}</span><span>{desktop ? "Desktop Chromium engine" : "Embedded web mode · iframe policies apply"} · {visibleTabs.length}/{MAX_TABS}</span></footer>
       </main>
+
+      {desktop && aiOpen && <div className="vesper-cmd-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setAiOpen(false);}}>
+        <form className="vesper-ai-modal" role="dialog" aria-modal="true" onSubmit={saveAiKey}>
+          <button type="button" className="vesper-modal-close" onClick={()=>setAiOpen(false)} aria-label="Close">×</button>
+          <p className="vesper-pane-kicker">PRIVATE LOCAL CONNECTION</p><h2>Connect OpenAI</h2>
+          <p>Your key is verified and encrypted with your operating system's secure credential storage. It stays on this device and is never stored in browser storage or sent to NOVA.</p>
+          <label htmlFor="vesper-api-key">OpenAI project API key</label><input id="vesper-api-key" type="password" autoComplete="off" value={aiKey} onChange={e=>setAiKey(e.target.value)} placeholder="sk-…" required/>
+          {aiError&&<p className="vesper-ai-error" role="alert">{aiError}</p>}
+          <button className="vesper-btn vesper-primary" type="submit" disabled={aiBusy||!aiKey.trim()}>{aiBusy?"Verifying…":"Verify and securely save"}</button>
+          {aiConnected&&<button className="vesper-btn" type="button" onClick={removeAiKey}>Remove saved key</button>}
+          <small>OpenAI API usage is billed separately from a ChatGPT subscription. Set project usage limits.</small>
+        </form></div>}
+      {desktop && queueOpen && <aside className="vesper-queue-panel" aria-label="Vesper AI task queue">
+        <header><strong>Vesper Task Queue</strong><button type="button" onClick={()=>setQueueOpen(false)}>×</button></header>
+        <form onSubmit={addQueueTask}><textarea value={queuePrompt} onChange={e=>setQueuePrompt(e.target.value)} placeholder="Add a research, writing, coding or analysis task…" rows={4}/>
+          <div className="vesper-queue-controls"><select value={queueModel} onChange={e=>setQueueModel(e.target.value)}><option value="gpt-4.1-mini">GPT-4.1 mini · fast</option><option value="gpt-4.1">GPT-4.1 · deep</option><option value="o4-mini">o4-mini · reasoning</option></select><button className="vesper-btn vesper-primary" type="submit" disabled={!aiConnected||!queuePrompt.trim()}>＋ Add task</button></div></form>
+        <div className="vesper-queue-actions"><button onClick={()=>controlQueue({action:queueState.paused?"resume":"pause"})}>{queueState.paused?"▶ Resume":"Ⅱ Pause"}</button><button onClick={()=>window.vesperDesktop.queueClearCompleted().then(setQueueState)}>Clear completed</button></div>
+        {!aiConnected&&<p className="vesper-queue-empty">Connect an OpenAI key to start.</p>}
+        <div className="vesper-queue-list">{[...queueState.jobs].reverse().map(job=><article key={job.id} className="vesper-queue-job"><div><strong>{job.prompt.slice(0,100)}</strong><span className={"vesper-job-status "+job.status}>{job.status}</span></div><small>{job.model} · {new Date(job.createdAt).toLocaleString()}</small>{job.result&&<pre>{job.result}</pre>}{job.error&&<p className="vesper-ai-error">{job.error}</p>}<div className="vesper-queue-job-actions">{job.status==="failed"&&<button onClick={()=>controlQueue({action:"retry",id:job.id})}>Retry</button>}{job.status==="queued"&&<button onClick={()=>controlQueue({action:"cancel",id:job.id})}>Cancel</button>}{job.status!=="running"&&<button onClick={()=>controlQueue({action:"remove",id:job.id})}>Remove</button>}</div></article>)}{!queueState.jobs.length&&<p className="vesper-queue-empty">No tasks yet. Add a task to start.</p>}</div>
+      </aside>}
+
       {cmdOpen && (
         <div className="vesper-cmd-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) setCmdOpen(false); }}>
           <div className="vesper-cmd-modal" role="dialog" aria-modal="true" aria-label="Vesper command palette">
