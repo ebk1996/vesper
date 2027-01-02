@@ -1,6 +1,18 @@
 const { contextBridge, ipcRenderer } = require("electron");
 
 contextBridge.exposeInMainWorld("vesperDesktop", Object.freeze({
+  saveAiKey: key => ipcRenderer.invoke("vesper:ai-key-save", key),
+  aiKeyStatus: () => ipcRenderer.invoke("vesper:ai-key-status"),
+  removeAiKey: () => ipcRenderer.invoke("vesper:ai-key-remove"),
+  queueList: () => ipcRenderer.invoke("vesper:queue-list"),
+  queueAdd: payload => ipcRenderer.invoke("vesper:queue-add", payload),
+  queueControl: payload => ipcRenderer.invoke("vesper:queue-control", payload),
+  queueClearCompleted: () => ipcRenderer.invoke("vesper:queue-clear-completed"),
+  onQueueState: callback => {
+    const listener = (_event, payload) => callback(payload);
+    ipcRenderer.on("vesper:queue-state", listener);
+    return () => ipcRenderer.removeListener("vesper:queue-state", listener);
+  },
   createTab: payload => ipcRenderer.invoke("vesper:tab-create", payload),
   navigate: payload => ipcRenderer.invoke("vesper:tab-navigate", payload),
   closeTab: id => ipcRenderer.invoke("vesper:tab-close", id),
