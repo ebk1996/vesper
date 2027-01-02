@@ -9,10 +9,10 @@ contextBridge.exposeInMainWorld("vesperDesktop", Object.freeze({
   reload: id => ipcRenderer.invoke("vesper:tab-reload", id),
   openExternal: url => ipcRenderer.invoke("vesper:open-external", url),
   setLayout: layout => ipcRenderer.send("vesper:layout", layout),
-  onTabOpened: callback => {
+  onPopupRequested: callback => {
     const listener = (_event, payload) => callback(payload);
-    ipcRenderer.on("vesper:tab-opened", listener);
-    return () => ipcRenderer.removeListener("vesper:tab-opened", listener);
+    ipcRenderer.on("vesper:popup-requested", listener);
+    return () => ipcRenderer.removeListener("vesper:popup-requested", listener);
   },
   onTabState: callback => {
     const listener = (_event, payload) => callback(payload);
