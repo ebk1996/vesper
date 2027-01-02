@@ -260,6 +260,8 @@ app.whenReady().then(() => {
   registerIpc();
   session.fromPartition("persist:vesper-browser");
   createWindow();
+  readQueue();
+  runQueue();
   app.on("activate", () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });
