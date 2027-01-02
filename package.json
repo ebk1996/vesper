@@ -18,11 +18,13 @@
     "react-dom": "^19.1.1"
   },
   "devDependencies": {
-    "@electron/rebuild": "^3.7.1",
     "@vitejs/plugin-react": "^4.7.0",
-    "electron": "^39.2.7",
-    "electron-builder": "^26.0.12",
+    "electron": "^42.11.16",
+    "electron-builder": "^26.18.1",
     "vite": "^6.3.5"
+  },
+  "overrides": {
+    "tar": "^8.2.4"
   },
   "build": {
     "appId": "win.novacode.vesper",
@@ -41,7 +43,8 @@
         "AppImage",
         "deb"
       ],
-      "category": "Network;WebBrowser"
+      "category": "Network;WebBrowser",
+      "maintainer": "NOVA Code"
     },
     "win": {
       "target": [
@@ -54,5 +57,6 @@
         "zip"
       ]
     }
-  }
+  },
+  "description": "Standalone Chromium browser with a secure local AI workspace."
 }
