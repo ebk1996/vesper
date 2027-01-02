@@ -18,3 +18,11 @@ assert.ok(component.includes("STORAGE_KEY") && component.includes("localStorage.
 assert.ok(component.includes("api.onPopupRequested"), "Popup-created tabs must pass through the workspace tab limit.");
 assert.ok(component.includes('sandbox="allow-forms allow-scripts allow-popups"'), "Embedded fallback must remain sandboxed.");
 console.log("PASS: Vesper desktop runtime, secure renderer boundaries, popup routing, persistence and per-workspace tab limit.");
+
+const aiHandlers=["vesper:ai-key-save","vesper:ai-key-status","vesper:ai-key-remove","vesper:queue-add","vesper:queue-control","vesper:queue-list"];
+for(const handler of aiHandlers)assert.ok(main.includes(handler),"Missing IPC handler "+handler);
+assert.ok(main.includes("safeStorage.encryptString")&&main.includes("safeStorage.decryptString"),"API keys must use OS-backed encrypted storage.");
+assert.ok(main.includes("https://api.openai.com/v1/chat/completions"),"Queue must execute OpenAI requests.");
+assert.ok(main.includes("sort((a,b)=>(b.priority||0)-(a.priority||0)||a.createdAt-b.createdAt)"),"Queue must order by priority then FIFO.");
+assert.ok(preload.includes("saveAiKey")&&preload.includes("queueAdd")&&preload.includes("onQueueState"),"Preload must expose key and queue operations.");
+assert.ok(component.includes("Connect OpenAI")&&component.includes("Vesper Task Queue"),"UI must expose credential setup and task queue.");
