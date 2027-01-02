@@ -65,10 +65,7 @@ function createBrowserTab(id, initialUrl = "https://fleet.novacode.win/") {
   view.webContents.setWindowOpenHandler(({ url }) => {
     const nextUrl = safeWebUrl(url);
     if (nextUrl && mainWindow && !mainWindow.isDestroyed()) {
-      const nextId = randomUUID();
-      createBrowserTab(nextId, nextUrl);
-      mainWindow.webContents.send("vesper:tab-opened", { id: nextId, url: nextUrl, title: "New tab" });
-      activeLayout = [{ id: nextId, x: 0, y: 0, width: 0, height: 0 }];
+      mainWindow.webContents.send("vesper:popup-requested", { url: nextUrl });
     }
     return { action: "deny" };
   });
@@ -113,9 +110,11 @@ function registerIpc() {
     return id;
   });
   ipcMain.handle("vesper:tab-navigate", async (_event, payload = {}) => {
-    const view = views.get(String(payload.id || ""));
+    const tabId = String(payload.id || "");
     const url = safeWebUrl(payload.url);
-    if (!view || !url) throw new Error("A valid HTTP(S) address is required.");
+    if (!tabId || !url) throw new Error("A valid HTTP(S) address is required.");
+    if (!views.has(tabId)) createBrowserTab(tabId, url);
+    const view = views.get(tabId);
     await view.webContents.loadURL(url);
     return { id: String(payload.id), url };
   });
