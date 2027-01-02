@@ -135,7 +135,7 @@ function safeQueueSnapshot() {
 }
 async function runQueue() {
   readQueue();
-  if (queueBusy || queueState.paused) return;
+  if (queueBusy || queueState.paused || !fs.existsSync(keyFile())) return;
   const job = queueState.jobs.filter(item=>item.status==="queued").sort((a,b)=>(b.priority||0)-(a.priority||0)||a.createdAt-b.createdAt)[0];
   if (!job) return;
   queueBusy=true; job.status="running"; job.updatedAt=Date.now(); emitQueue();
