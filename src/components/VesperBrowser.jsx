@@ -147,23 +147,16 @@ export default function VesperBrowser({ initialWorkspace = "personal" }) {
   useEffect(() => {
     if (!desktop) return;
     const api = window.vesperDesktop;
-    const offOpened = api.onTabOpened(payload => {
-      setTabs(previous => previous.some(tab => tab.id === payload.id) ? previous : [
-        ...previous.filter(tab => tab.workspace === workspace).slice(0, MAX_TABS - 1),
-        { id: payload.id, workspace, url: payload.url, title: payload.title || "New tab", icon: "◉" }
-      ]);
-      setWorkspace(workspace);
-      setActiveTabId(payload.id);
-      createdDesktopTabs.current.add(payload.id);
-    });
+    const offPopup = api.onPopupRequested(payload => addTab(payload.url));
+    
     const offState = api.onTabState(payload => {
       setTabs(previous => previous.map(tab => tab.id === payload.id
         ? { ...tab, title: String(payload.title || tab.title).slice(0, 180), url: payload.url || tab.url }
         : tab));
     });
     const offError = api.onTabError(payload => setStatus(payload.message || "A browser tab encountered an error."));
-    return () => { offOpened(); offState(); offError(); };
-  }, [desktop, workspace]);
+    return () => { offPopup(); offState(); offError(); };
+  }, [desktop, workspace, tabs]);
 
   useEffect(() => {
     if (!desktop || !surfaceRef.current) return undefined;
